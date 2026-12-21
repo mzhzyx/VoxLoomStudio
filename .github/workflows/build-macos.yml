@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 180
     env:
       VERSION: "0.2.2"
+      # tag push 触发时 event.inputs 为空，用这里作为声库包默认地址（无声库则兜底跳过）
+      BANK_URL: "https://github.com/mzhzyx/VoxLoomStudio/releases/download/v0.2.2/VoxLoom_VoicebankPack_0.1.1.zip"
 
     steps:
       - name: Checkout
@@ -71,7 +73,12 @@ jobs:
         run: |
           # 声库体积大（约 87 MB），不放进仓库；此处从 Release 下载声库包并解压。
           # 若取不到则跳过，SUPERPACK 不含声库（主程序仍可用）。
+          # 注意：tag push 触发时 github.event.inputs 为空，所以此处必须有兜底默认值，
+          # 否则 SUPERPACK 会在无声库的情况下打包（Windows 版是对齐的功能集，必须含声库）。
           URL="${{ github.event.inputs.bank_url }}"
+          if [ -z "$URL" ]; then
+            URL="${BANK_URL:-}"
+          fi
           if [ -z "$URL" ]; then
             echo "未提供声库包地址，跳过"; exit 0
           fi
