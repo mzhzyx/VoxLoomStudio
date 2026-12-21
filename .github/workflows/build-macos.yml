@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_zip:
-        description: '仓库内源码 zip 路径（留空则自动查找最新的）'
+        description: '仓库内源码 zip 路径（留空则自动查找）'
         required: false
         default: ''
       bank_url:
@@ -22,8 +22,8 @@ jobs:
   build-macos:
     # 说明：GitHub 托管的 arm64（Apple Silicon）macOS runner 目前经常因容量限制
     # 排队后被取消（"not acquired by Runner of type hosted"），无法稳定出包。
-    # macos-15-intel 能稳定获取 runner，产出的 x86_64 应用可在 Apple Silicon 上
-    # 通过 Rosetta 2 原生运行。产物名带真实架构后缀，避免误导。
+    # macos-15-intel 能稳定获取 runner，产出 x86_64 应用，可在 Apple Silicon 上
+    # 通过 Rosetta 2 原生运行。产物名带真实架构后缀。
     runs-on: macos-15-intel
     timeout-minutes: 180
     env:
@@ -33,27 +33,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Unpack source zip
         id: unpack
         run: |
           set -u
           ZIP="${{ github.event.inputs.source_zip }}"
           if [ -z "$ZIP" ]; then
-            # 仓库里只放源码 zip（三语言目录各一份，内容相同）。
-            # 用 find 按 ASCII 后缀匹配，避开 macOS bash 3.2 对非 ASCII 路径 glob 的问题。
+            # 仓库里放源码 zip（三语言目录各一份，内容相同）。用 find 按 ASCII
+            # 后缀匹配，避开非 ASCII 路径 glob 的问题。
             ZIP=$(find . -maxdepth 3 -type f -name "*.zip" -not -path "./.git/*" | head -1)
           fi
           if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then
             echo "找不到源码 zip"; ls -la; exit 1
           fi
           echo "使用源码包: $ZIP"
-          mkdir -p src && unzip -q -o "$ZIP" -d src
+          mkdir -p src
+          # 不用 unzip：macOS 自带 Info-ZIP 会把 zip 内 UTF-8 中文文件名解码错乱，
+          # 导致写文件失败。改用 Python zipfile，UTF-8 名称处理正确。
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall('src')" "$ZIP"
           ls src | head -30
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       - name: Install dependencies
         working-directory: src
@@ -75,11 +78,8 @@ jobs:
           echo "下载声库: $URL"
           curl -fsSL --retry 3 -o /tmp/vb.zip "$URL" || { echo "下载失败，跳过"; exit 0; }
           mkdir -p voicebanks
-          if unzip -l /tmp/vb.zip >/dev/null 2>&1; then
-            unzip -q -o /tmp/vb.zip -d /tmp/vb_unpack || true
-          else
-            echo "非 zip 容器，无法解出，跳过"; exit 0
-          fi
+          # 声库包内是中文文件名（洛天依.vlsound 等），同样必须用 Python 解压。
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall('/tmp/vb_unpack')" /tmp/vb.zip || { echo "解压失败，跳过"; exit 0; }
           find /tmp/vb_unpack -name "*.vlsound" -exec cp "{}" voicebanks/ \;
           echo "解出声库：$(ls voicebanks | wc -l) 个文件"
 
