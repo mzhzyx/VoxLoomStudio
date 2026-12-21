@@ -1,0 +1,22 @@
+name: Probe runner 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe2:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-13, macos-26]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - name: Info
+        run: |
+          echo "REQUESTED=${{ matrix.os }}"
+          uname -m || true
+          sw_vers || true
