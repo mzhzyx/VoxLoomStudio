@@ -36,13 +36,15 @@ jobs:
       - name: Unpack source zip
         id: unpack
         run: |
-          set -e
+          set -u
           ZIP="${{ github.event.inputs.source_zip }}"
           if [ -z "$ZIP" ]; then
-            ZIP=$(ls -t 中文/VoxLoom_*_开源源码.zip 2>/dev/null | head -1 || true)
+            # 仓库里只放源码 zip（三语言目录各一份，内容相同）。
+            # 用 find 按 ASCII 后缀匹配，避开 macOS bash 3.2 对非 ASCII 路径 glob 的问题。
+            ZIP=$(find . -maxdepth 3 -type f -name "*.zip" -not -path "./.git/*" | head -1)
           fi
           if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then
-            echo "找不到源码 zip"; exit 1
+            echo "找不到源码 zip"; ls -la; exit 1
           fi
           echo "使用源码包: $ZIP"
           mkdir -p src && unzip -q -o "$ZIP" -d src
