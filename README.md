@@ -1,6 +1,6 @@
-# VoxLoom Studio 韵织 0.2.0
+# VoxLoom Studio 韵织 0.2.1
 
-开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.0 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.0_完全教程.docx`。
+开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.1 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.1_完全教程.docx`。
 
 > 边界说清楚：SV / VOCALOID 专有引擎、AI 声库编译、`.svp` / `.vpr` 二进制级兼容不是开源项目能交付的东西。这里实现同类工作流和可扩展接口，不冒充兼容。任何付费/角色声库的采样不能在未经授权时下载、转换或随安装包分发。
 
@@ -10,7 +10,7 @@
 
 ### 安装器
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
 
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
 - **同时安装随包声库**（可选，默认勾选）
@@ -82,6 +82,11 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ---
 
+## 0.2.1 改动
+- VST Bridge 分类改为 Instrument + Synth（IS_SYNTH TRUE），修复 FL Studio 识别成 Sampler 通道的问题。
+- 侧栏设置/Voxell 移到顶部；默认打开的音轨面板默认高亮，切换面板同步更新。
+- GrooveLoom Studio 正在适配 VoxLoom。
+
 ## 0.2.0 改动
 - 安装器自动检测多宿主 VST 目录、显示安装进度、启动时显示开机动画。
 - 修复 VST Bridge 导致宿主闪退（后台线程发送，音频线程无阻塞 I/O）。
@@ -100,7 +105,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 ## 0.1.8 改动
 - 「关于」窗口与设置 → 关于 页加入 GitHub 仓库入口，关于正文写明仓库地址。
 - 每启动 3 次软件，右下角滑入带动效的「为我们点亮 STAR」提示，点击打开 GitHub 仓库；可关闭。
-- 教程文档升级到 docs/VoxLoom_0.2.0_完全教程.docx 和对应的 .md。
+- 教程文档升级到 docs/VoxLoom_0.2.1_完全教程.docx 和对应的 .md。
 
 ## 0.1.7 改动
 
@@ -141,7 +146,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 - AI 引擎：本地采样拼接 + 可选 API 辅助，失败自动回退。
 - VoxLoom VST Bridge：`StudioBridge/` 下 VST3 插件（JUCE，全英文），已编译为 `VoxLoom VST Bridge.vst3`，在 SUPERPACK 中可勾选安装到 `VoxLoom/VST3/`，通过 127.0.0.1:17321 把 DAW 音符与旋钮桥接到软件。
 - `tools/scan_sv_banks.py`：扫描本机 SV 声库元数据（不读取 .nofs 采样），生成 `sv_banks_index.json` 随 SUPERPACK 分发。
-- 教程：`docs/VoxLoom_0.2.0_完全教程.docx`（含 5 张真实界面截图）。
+- 教程：`docs/VoxLoom_0.2.1_完全教程.docx`（含 5 张真实界面截图）。
 
 ## 0.1.0 功能
 
@@ -306,9 +311,9 @@ python build.py
 
 | 文件 | 用途 |
 | --- | --- |
-| `VoxLoom_v0.2.0.exe` | 主程序，独立运行 |
+| `VoxLoom_v0.2.1.exe` | 主程序，独立运行 |
 | `Install_Voicebank.exe` | 声库安装器 |
-| `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
 | `installer/payload/VoxLoom_Demo.vlsound` | 程序合成示例声库 |
 | `voicebanks/*.vlsound` | 由你自己的渲染音频切分出的声库，构建时内嵌进 SUPERPACK |
 

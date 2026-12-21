@@ -1,6 +1,6 @@
-# VoxLoom Studio 韵织 0.2.0
+# VoxLoom Studio 韵织 0.2.1
 
-开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.0 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.0_完全教程.docx`。
+开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.1 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.1_完全教程.docx`。
 
 > 边界说清楚：SV / VOCALOID 专有引擎、AI 声库编译、`.svp` / `.vpr` 二进制级兼容不是开源项目能交付的东西。这里实现同类工作流和可扩展接口，不冒充兼容。任何付费/角色声库的采样不能在未经授权时下载、转换或随安装包分发。
 
@@ -10,7 +10,7 @@
 
 ### 安装器
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
 
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
 - **同时安装随包声库**（可选，默认勾选）
@@ -82,7 +82,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ---
 
-## 0.2.0 改动
+## 0.2.1 改动
 
 - 修复帮助菜单两个教程点击无反应；DOCX / Markdown 先复制到 `%LOCALAPPDATA%\VoxLoom\Docs`，Markdown 直接内嵌打开。
 - 未选择声库时显示「选择声库」占位文字。
@@ -121,7 +121,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 - AI 引擎：本地采样拼接 + 可选 API 辅助，失败自动回退。
 - VoxLoom VST Bridge：`StudioBridge/` 下 VST3 插件（JUCE，全英文），已编译为 `VoxLoom VST Bridge.vst3`，在 SUPERPACK 中可勾选安装到 `VoxLoom/VST3/`，通过 127.0.0.1:17321 把 DAW 音符与旋钮桥接到软件。
 - `tools/scan_sv_banks.py`：扫描本机 SV 声库元数据（不读取 .nofs 采样），生成 `sv_banks_index.json` 随 SUPERPACK 分发。
-- 教程：`docs/VoxLoom_0.2.0_完全教程.docx`（含 5 张真实界面截图）。
+- 教程：`docs/VoxLoom_0.2.1_完全教程.docx`（含 5 张真实界面截图）。
 
 ## 0.1.0 功能
 
@@ -286,9 +286,9 @@ python build.py
 
 | 文件 | 用途 |
 | --- | --- |
-| `VoxLoom_v0.2.0.exe` | 主程序，独立运行 |
+| `VoxLoom_v0.2.1.exe` | 主程序，独立运行 |
 | `Install_Voicebank.exe` | 声库安装器 |
-| `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
 | `installer/payload/VoxLoom_Demo.vlsound` | 程序合成示例声库 |
 | `voicebanks/*.vlsound` | 由你自己的渲染音频切分出的声库，构建时内嵌进 SUPERPACK |
 
@@ -334,7 +334,7 @@ VoxLoom does not download, decrypt, convert, or distribute proprietary voicebank
 samples. SVP and VPR support is a community-style approximation, not official
 compatibility.
 
-Version 0.2.0 adds a pluggable AI voice-engine interface, a local MCP control
+Version 0.2.1 adds a pluggable AI voice-engine interface, a local MCP control
 bridge, full consonant primer recording, system-tray hiding, and automatic
 system-language detection on first launch. The AI engine accepts user-provided
 models and falls back to the local sample engine when no model is present.

@@ -1,4 +1,4 @@
-# VoxLoom Studio 韵织 0.2.0 完全教程
+# VoxLoom Studio 韵织 0.2.1 完全教程
 
 > 包含 VoxLoom 编辑器与 Voxell 声元制库两部分，全部配图取自本机实际界面。
 
@@ -8,7 +8,7 @@
 
 ### 1.1 安装
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe`。安装器全程纯图形界面，没有 cmd 黑框。
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器全程纯图形界面，没有 cmd 黑框。
 
 勾选内容：
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
@@ -219,7 +219,7 @@ A：0.1.3 按要求把其余功能全部收进菜单栏。新建 / 打开 / 保�
 
 
 ### 安装 VoxLoom VST Bridge（VST3 插件）
-运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.0.exe`，在安装内容里保持
+运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`，在安装内容里保持
 「安装 VoxLoom VST Bridge（VST3 插件，供 DAW 桥接）」勾选。安装器会把插件放到：
 
 ```
@@ -402,3 +402,18 @@ _Word count: 155 words (under 300)._
 ### 歌词与声库
 - 拼音 / 中文歌词保留声母，不再一律回退默认 la。
 - Voxell 切分保留 120ms 起音前导，辅音不再被裁掉。
+
+---
+
+## 0.2.1 新特性
+
+### VST Bridge
+- 修复 FL Studio 识别：插件分类由 Instrument + MIDI Processor（IS_SYNTH FALSE）改为 Instrument + Synth（IS_SYNTH TRUE），
+  不再被宿主归成 Sampler 通道。
+
+### 界面
+- 左侧工具栏把「设置」和「Voxell」移到最上方。
+- 默认打开的音轨面板在侧栏默认高亮；切换面板时高亮同步更新。
+
+### 生态
+- GrooveLoom Studio 正在对 VoxLoom 做适配。
