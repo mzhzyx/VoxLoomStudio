@@ -129,6 +129,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          # 注意：不要用默认的 GITHUB_TOKEN —— 本仓库默认 workflow 权限即便声明
+          # contents: write，仍会被拒（Resource not accessible by integration）。
+          # 用仓库 secret GH_PAT（个人访问令牌，含 repo+workflow scope）直接上传。
+          token: ${{ secrets.GH_PAT }}
           files: |
             src/dist/*.dmg
             src/dist/*.vst3.zip
