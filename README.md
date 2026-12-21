@@ -1,6 +1,6 @@
-# VoxLoom Studio 韵织 0.2.1
+# VoxLoom Studio 韵织 0.2.2
 
-开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.1 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.1_完全教程.docx`。
+开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.2 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**跨平台支持（Windows / macOS）**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.2_完全教程.docx`。
 
 > 边界说清楚：SV / VOCALOID 专有引擎、AI 声库编译、`.svp` / `.vpr` 二进制级兼容不是开源项目能交付的东西。这里实现同类工作流和可扩展接口，不冒充兼容。任何付费/角色声库的采样不能在未经授权时下载、转换或随安装包分发。
 
@@ -10,7 +10,7 @@
 
 ### 安装器
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`（Windows）。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
 
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
 - **同时安装随包声库**（可选，默认勾选）
@@ -81,6 +81,21 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 > 商业角色声库（洛天依 / 言和 / 乐正绫 / Hatsune Miku / Teto 等）受版权与授权条款约束，本仓库不包含其采样。上面只是用法示例，请确认你对源音频拥有使用权。
 
 ---
+
+## 0.2.2 改动
+- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS（Apple Silicon + Intel 通用二进制）。安装位置遵循 macOS 规范（`~/Library/Application Support/VoxLoom`、`~/Library/Audio/Plug-Ins/VST3`）。
+- **跨平台适配层** `core/platform_compat.py`：统一路径、字体族、打开文件/目录、音频后端标签，Windows 与 macOS 行为各自最优。
+  - Windows 界面字体：Microsoft YaHei；macOS：PingFang SC；其他：Noto Sans CJK SC。
+  - macOS 不再写 Windows 注册表，声库注册改走 `registry.json`。
+  - 设置页「音频系统 / 输出设备」按平台给选项（Windows Audio / CoreAudio / PulseAudio），不再写死声卡名。
+- **跨平台音频播放层** `core/audio_playback.py`：修复 mac 上播放全哑的严重问题。
+  - Windows 沿用 `winsound`；macOS 走系统自带 `afplay`；Linux 依次尝试 `paplay / aplay / ffplay`。
+  - 试听音、主播放、暂停、停止全部改走该层，任何平台都不再依赖 `winsound`。
+- **图标链路**：macOS 只认 `.icns`，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成多分辨率），`build_macos.py` 自动生成/复用。
+- **StudioBridge VST3** socket 改为跨平台（Windows Winsock / macOS BSD socket），可在 macOS 上编译；`moduleinfo.json` 由构建脚本确定性重建，跨平台元数据一致。
+- **mac 安装器** `installer/mac_installer.py`：图形界面，主程序复制到 `/Applications`（无权限则 `~/Applications`），声库解压到 `~/Library/Application Support/VoxLoom/Voicebanks`，VST3 安装到 `~/Library/Audio/Plug-Ins/VST3`。
+- **GitHub Actions**：新增 `build-macos.yml`，在 `macos-14` 云机构建 VST3 通用二进制、主程序、声库安装器与 SUPERPACK，并自动附加到 Release。
+- **系统语言检测**：macOS 读取 `AppleLanguages`，不再只靠 `locale` 兜底。
 
 ## 0.2.1 改动
 - VST Bridge 分类改为 Instrument + Synth（IS_SYNTH TRUE），修复 FL Studio 识别成 Sampler 通道的问题。
@@ -183,7 +198,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ```text
 VoxLoom Studio 韵织歌声合成软件
-版权所有© mzhzyx_P QQ2807043960 网易云@mzhzyx
+版权所有© mzhzyx  QQ：2807043960  邮箱：zyx7263@qq.com  GitHub：mzhzyx
 ```
 
 启动动画本地绘制，含 `Initializing modules (VUS) ...` 进度提示和版权信息；0.1.1 缩小为 480×270。
@@ -311,13 +326,45 @@ python build.py
 
 | 文件 | 用途 |
 | --- | --- |
-| `VoxLoom_v0.2.1.exe` | 主程序，独立运行 |
-| `Install_Voicebank.exe` | 声库安装器 |
-| `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
+| `VoxLoom_v0.2.2.exe` | 主程序，独立运行（Windows） |
+| `Install_Voicebank.exe` | 声库安装器（Windows） |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件（Windows） |
+| `VoxLoom_v0.2.2_macOS_arm64.dmg` | macOS 主程序（Apple Silicon + Intel 通用二进制，含拖拽安装） |
+| `Install_Voicebank_macOS_v0.2.2.dmg` | macOS 声库安装器 |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` | macOS SUPERPACK 安装器（含随包声库与 VST3 载荷） |
+| `VoxLoom_VST_Bridge_macOS.vst3.zip` | macOS VST3 桥接插件（放到 `~/Library/Audio/Plug-Ins/VST3`） |
 | `installer/payload/VoxLoom_Demo.vlsound` | 程序合成示例声库 |
 | `voicebanks/*.vlsound` | 由你自己的渲染音频切分出的声库，构建时内嵌进 SUPERPACK |
 
 注意：`build.py` 不使用 PyInstaller `--clean`（该参数会触发全局缓存批量删除确认门）。
+
+### macOS 构建
+
+macOS 安装包必须在 macOS 上构建（PyInstaller 不支持交叉编译）。有两种方式：
+
+**A. 本地构建（需要一台 Mac）**
+
+```bash
+python -m pip install -r requirements.txt
+python build_macos.py --app          # 主程序 VoxLoom.app
+python build_macos.py --voicebank    # 声库安装器 .app
+python build_macos.py --superpack    # SUPERPACK .dmg（含声库与 VST3）
+python build_macos.py --dmg          # 主程序 .app -> .dmg
+python build_macos.py --all          # 一次性产出 app + 声库安装器 + 三个 dmg + vst3 zip
+```
+
+> 图标：macOS 只认 `.icns`。仓库内已有 `assets/app.icns`；若缺失，
+> `build_macos.py` 会用 Pillow 从 `assets/app.png` 现场生成（多分辨率）。
+> 声库：`build_macos.py` 从 `voicebanks/*.vlsound` 读声库。CI 环境里声库体积大（约 87 MB）
+> 不放进仓库，工作流会从 Release 下载声库包并解压；取不到时 SUPERPACK 不含声库，主程序仍可用。
+
+**B. GitHub Actions 云构建（推荐，无需 Mac）**
+
+推送 `v0.2.*` 标签后，`.github/workflows/build-macos.yml` 自动在 `macos-14` 云机：
+构建 VST3 通用二进制 → 主程序 `.app` → 声库安装器 → SUPERPACK `.dmg`，并上传到 Release。
+
+> 未配置 Apple Developer ID 时使用 ad-hoc 签名，用户首次打开需右键 `VoxLoom.app` → 打开。
+> 如需去除该提示，在仓库 Secrets 配置签名证书与公证凭据（工作流已预留位置）。
 
 ---
 

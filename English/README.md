@@ -1,15 +1,42 @@
-# VoxLoom Studio 0.2.1 (English)
+# VoxLoom Studio 0.2.2 (English)
 
 Open-source singing voice synthesis workstation. The goal is to match the full
-feature set of Synthesizer V / VOCALOID. Version 0.2.1 provides an SV-style dark,
+feature set of Synthesizer V / VOCALOID. Version 0.2.2 provides an SV-style dark,
 angular interface, a multi-track editor, the `.vlp` project format, Voxell
 voicebank building, MIDI / audio import and export, approximate `.svp` / `.vpr`
 recognition with reference export, a SUPERPACK installer with optional
-components, a multi-section recording MIDI toolchain, Windows registry writes,
-a single-file voicebank installer, character background images with adjustable
-opacity, an AI engine, and the StudioBridge VST3 bridge plugin.
+components, a multi-section recording MIDI toolchain, **cross-platform support
+(Windows / macOS)**, character background images with adjustable opacity, an AI
+engine, and the StudioBridge VST3 bridge plugin.
 
-See `VoxLoom_0.2.1_Complete_Tutorial.md` / `.docx` for the full tutorial.
+See `VoxLoom_0.2.2_Complete_Tutorial.md` / `.docx` for the full tutorial.
+
+## 0.2.2 changes
+
+- **macOS support**: main app, voicebank installer, SUPERPACK installer and the
+  VST3 plugin all build for macOS (Apple Silicon + Intel universal). Install
+  locations follow Apple conventions
+  (`~/Library/Application Support/VoxLoom`, `~/Library/Audio/Plug-Ins/VST3`).
+- **Cross-platform layer** `core/platform_compat.py`: unified paths, font
+  families, file/folder opening and audio-backend labels. Windows uses
+  Microsoft YaHei, macOS uses PingFang SC. macOS no longer writes the Windows
+  registry; voicebanks are registered through `registry.json`. The Settings
+  audio tab now offers platform-appropriate options (Windows Audio / CoreAudio /
+  PulseAudio) instead of a hard-coded device name.
+- **Cross-platform audio playback** `core/audio_playback.py`: fixes the severe
+  "silent playback on macOS" bug. Windows keeps `winsound`, macOS uses the
+  built-in `afplay`, Linux tries `paplay / aplay / ffplay`. Preview notes,
+  playback, pause and stop all go through this layer.
+- **Icon pipeline**: macOS only accepts `.icns`; added `assets/app.icns`
+  (generated from `app.png` by `assets/make_icns.py`).
+- **StudioBridge VST3**: sockets are cross-platform (Windows Winsock / macOS BSD
+  socket); `moduleinfo.json` is rebuilt deterministically by the build script.
+- **macOS installer** `installer/mac_installer.py`: GUI installer that copies
+  the app to `/Applications` (or `~/Applications`), voicebanks to
+  `~/Library/Application Support/VoxLoom/Voicebanks` and VST3 to
+  `~/Library/Audio/Plug-Ins/VST3`.
+- **GitHub Actions** `build-macos.yml`: builds the macOS packages on a
+  `macos-14` runner and attaches them to the Release.
 
 > Scope note: proprietary SV / VOCALOID engines, AI voicebank compilation, and
 > binary-level `.svp` / `.vpr` compatibility are outside what an open-source
@@ -22,7 +49,7 @@ See `VoxLoom_0.2.1_Complete_Tutorial.md` / `.docx` for the full tutorial.
 
 ### Installer
 
-Run `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`. The installer is GUI-only (no cmd
+Run `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`. The installer is GUI-only (no cmd
 window). Options:
 
 - **Install VoxLoom Studio** (required)
@@ -88,3 +115,8 @@ SUPERPACK into `VoxLoom/VST3/`. Plugin and docs are English-only.
 ## License
 
 MIT. Use only samples you have the right to use.
+
+Copyright (c) 2026 mzhzyx
+- QQ: 2807043960
+- Email: zyx7263@qq.com
+- GitHub: https://github.com/mzhzyx

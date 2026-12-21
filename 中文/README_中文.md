@@ -1,6 +1,6 @@
-# VoxLoom Studio 韵织 0.2.1
+# VoxLoom Studio 韵织 0.2.2
 
-开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.1 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**Windows 注册表写入**、**单文件 exe 声库安装器**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.1_完全教程.docx`。
+开源歌声合成工作室。目标是对齐 Synthesizer V / VOCALOID 的完整功能集；0.2.2 提供 SV 风格深色棱角界面、多轨编辑器、`.vlp` 工程、Voxell 声元制库、MIDI / 音频导入导出、`.svp` / `.vpr` 近似识别与参考导出、带勾选的 SUPERPACK 安装器、**多段可调录制 MIDI 工具链**、**跨平台支持（Windows / macOS）**、**角色背景图（可调透明度）**、**AI 引擎**与 **StudioBridge VST3 桥接插件**。详见 `docs/VoxLoom_0.2.2_完全教程.docx`。
 
 > 边界说清楚：SV / VOCALOID 专有引擎、AI 声库编译、`.svp` / `.vpr` 二进制级兼容不是开源项目能交付的东西。这里实现同类工作流和可扩展接口，不冒充兼容。任何付费/角色声库的采样不能在未经授权时下载、转换或随安装包分发。
 
@@ -10,7 +10,7 @@
 
 ### 安装器
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`。安装器**全程纯图形界面**（无 cmd 黑框），勾选：
 
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
 - **同时安装随包声库**（可选，默认勾选）
@@ -82,6 +82,16 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ---
 
+## 0.2.2 改动
+
+- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS（Apple Silicon + Intel 通用二进制）。
+- **跨平台适配层** `core/platform_compat.py`：统一路径、字体族、打开文件/目录；macOS 用 `~/Library/Application Support/VoxLoom`，界面字体用 PingFang SC；设置页音频系统/输出设备按平台给选项。
+- **跨平台音频播放层** `core/audio_playback.py`：修复 mac 上播放全哑的问题。Windows 用 `winsound`，macOS 用系统自带 `afplay`，Linux 依次试 `paplay / aplay / ffplay`；试听音、播放、暂停、停止全部改走该层。
+- **图标链路**：macOS 只认 `.icns`，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成）。
+- **StudioBridge VST3** 网络层改为跨平台 socket（Windows Winsock / macOS BSD socket）；`moduleinfo.json` 由构建脚本确定性重建。
+- **mac 安装器** `installer/mac_installer.py`：主程序装到 `/Applications`，声库装到 `~/Library/Application Support/VoxLoom/Voicebanks`，VST3 装到 `~/Library/Audio/Plug-Ins/VST3`。
+- **GitHub Actions** `build-macos.yml`：在 `macos-14` 云机构建 macOS 安装包并附加到 Release。
+
 ## 0.2.1 改动
 
 - 修复帮助菜单两个教程点击无反应；DOCX / Markdown 先复制到 `%LOCALAPPDATA%\VoxLoom\Docs`，Markdown 直接内嵌打开。
@@ -121,7 +131,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 - AI 引擎：本地采样拼接 + 可选 API 辅助，失败自动回退。
 - VoxLoom VST Bridge：`StudioBridge/` 下 VST3 插件（JUCE，全英文），已编译为 `VoxLoom VST Bridge.vst3`，在 SUPERPACK 中可勾选安装到 `VoxLoom/VST3/`，通过 127.0.0.1:17321 把 DAW 音符与旋钮桥接到软件。
 - `tools/scan_sv_banks.py`：扫描本机 SV 声库元数据（不读取 .nofs 采样），生成 `sv_banks_index.json` 随 SUPERPACK 分发。
-- 教程：`docs/VoxLoom_0.2.1_完全教程.docx`（含 5 张真实界面截图）。
+- 教程：`docs/VoxLoom_0.2.2_完全教程.docx`（含 5 张真实界面截图）。
 
 ## 0.1.0 功能
 
@@ -158,7 +168,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ```text
 VoxLoom Studio 韵织歌声合成软件
-版权所有© mzhzyx_P QQ2807043960 网易云@mzhzyx
+版权所有© mzhzyx  QQ：2807043960  邮箱：zyx7263@qq.com  GitHub：mzhzyx
 ```
 
 启动动画本地绘制，含 `Initializing modules (VUS) ...` 进度提示和版权信息；0.1.1 缩小为 480×270。
@@ -286,9 +296,9 @@ python build.py
 
 | 文件 | 用途 |
 | --- | --- |
-| `VoxLoom_v0.2.1.exe` | 主程序，独立运行 |
+| `VoxLoom_v0.2.2.exe` | 主程序，独立运行 |
 | `Install_Voicebank.exe` | 声库安装器 |
-| `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件 |
 | `installer/payload/VoxLoom_Demo.vlsound` | 程序合成示例声库 |
 | `voicebanks/*.vlsound` | 由你自己的渲染音频切分出的声库，构建时内嵌进 SUPERPACK |
 

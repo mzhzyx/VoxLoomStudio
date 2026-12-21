@@ -1,0 +1,125 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_zip:
+        description: '仓库内源码 zip 路径（留空则自动查找最新的）'
+        required: false
+        default: ''
+      bank_url:
+        description: '声库包 zip 直链（可选；留空则不打包声库）'
+        required: false
+        default: 'https://github.com/mzhzyx/VoxLoomStudio/releases/download/v0.2.2/VoxLoom_VoicebankPack_0.1.1.zip'
+  push:
+    tags:
+      - 'v0.2.*'
+
+permissions:
+  contents: write        # 必需：否则 softprops/action-gh-release 403
+
+jobs:
+  build-macos:
+    runs-on: macos-14        # Apple Silicon (arm64) runner
+    timeout-minutes: 150
+    env:
+      VERSION: "0.2.2"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unpack source zip
+        id: unpack
+        run: |
+          set -e
+          ZIP="${{ github.event.inputs.source_zip }}"
+          if [ -z "$ZIP" ]; then
+            # 仓库内最新的开源源码 zip（中文目录优先）
+            ZIP=$(ls -t 中文/VoxLoom_*_开源源码.zip 2>/dev/null | head -1 || true)
+          fi
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then
+            echo "找不到源码 zip"; exit 1
+          fi
+          echo "使用源码包: $ZIP"
+          mkdir -p src && unzip -q -o "$ZIP" -d src
+          ls src | head -30
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        working-directory: src
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller pillow pypinyin
+
+      - name: Fetch voicebanks (optional)
+        working-directory: src
+        continue-on-error: true
+        run: |
+          # 声库体积大（约 87 MB），不放进仓库；此处从 Release 下载声库包并解压。
+          # 若取不到则跳过，SUPERPACK 不含声库（主程序仍可用）。
+          URL="${{ github.event.inputs.bank_url }}"
+          if [ -z "$URL" ]; then
+            echo "未提供声库包地址，跳过"; exit 0
+          fi
+          echo "下载声库: $URL"
+          curl -fsSL --retry 3 -o /tmp/vb.zip "$URL" || { echo "下载失败，跳过"; exit 0; }
+          mkdir -p voicebanks
+          if unzip -l /tmp/vb.zip >/dev/null 2>&1; then
+            unzip -q -o /tmp/vb.zip -d /tmp/vb_unpack || true
+          else
+            echo "非 zip 容器，无法解出，跳过"; exit 0
+          fi
+          find /tmp/vb_unpack -name "*.vlsound" -exec cp "{}" voicebanks/ \;
+          echo "解出声库：$(ls voicebanks | wc -l) 个文件"
+
+      - name: Generate source zip
+        working-directory: src
+        run: python build_source_zip.py || true
+
+      - name: Build VST3 (universal binary)
+        working-directory: src/StudioBridge
+        run: |
+          set -e
+          cmake -S . -B build -G Xcode \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          cmake --build build --config Release --target StudioBridge_VST3
+          find build -name "*.vst3" -maxdepth 5
+
+      - name: Bundle VST3 into dist
+        working-directory: src
+        run: python tools_bundle_vst3_mac.py
+
+      - name: Build macOS assets (app + voicebank + superpack dmg)
+        working-directory: src
+        run: python build_macos.py --all
+
+      - name: List artifacts
+        working-directory: src
+        run: ls -la dist || true
+
+      - name: Upload build artifacts (always)
+        uses: actions/upload-artifact@v4
+        with:
+          name: voxloom-macos
+          path: |
+            src/dist/*.dmg
+            src/dist/*.vst3.zip
+          if-no-files-found: warn
+
+      - name: Attach to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            src/dist/VoxLoomSETUP_SUPERPACK_Ver*.dmg
+            src/dist/VoxLoom_v*_macOS_arm64.dmg
+            src/dist/Install_Voicebank_macOS_v*.dmg
+            src/dist/VoxLoom_VST_Bridge_macOS.vst3.zip
+          fail_on_unmatched_files: false

@@ -1,4 +1,4 @@
-# VoxLoom Studio 韵织 0.2.1 完全教程
+# VoxLoom Studio 韵织 0.2.2 完全教程
 
 > 包含 VoxLoom 编辑器与 Voxell 声元制库两部分，全部配图取自本机实际界面。
 
@@ -8,7 +8,7 @@
 
 ### 1.1 安装
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`。安装器全程纯图形界面，没有 cmd 黑框。
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`。安装器全程纯图形界面，没有 cmd 黑框。
 
 勾选内容：
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
@@ -219,7 +219,7 @@ A：0.1.3 按要求把其余功能全部收进菜单栏。新建 / 打开 / 保�
 
 
 ### 安装 VoxLoom VST Bridge（VST3 插件）
-运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe`，在安装内容里保持
+运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`，在安装内容里保持
 「安装 VoxLoom VST Bridge（VST3 插件，供 DAW 桥接）」勾选。安装器会把插件放到：
 
 ```
@@ -417,3 +417,43 @@ _Word count: 155 words (under 300)._
 
 ### 生态
 - GrooveLoom Studio 正在对 VoxLoom 做适配。
+
+---
+
+## 0.2.2 新特性
+
+### macOS 支持
+- 新增 macOS 版本（Apple Silicon + Intel 通用二进制），主程序、声库安装器、SUPERPACK 安装器、VST3 插件全部可用。
+- 路径遵循 macOS 规范：配置与声库放 `~/Library/Application Support/VoxLoom`，
+  VST3 放 `~/Library/Audio/Plug-Ins/VST3`，不再写 Windows 注册表。
+- 安装方式：打开 `VoxLoom_v0.2.2_macOS_arm64.dmg`，把 `VoxLoom.app` 拖进 Applications。
+  首次打开提示未受信任时，右键 `VoxLoom.app` → 打开。
+- SUPERPACK：`VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` 内含随包声库与 VST3 载荷，
+  安装器把主程序放 `/Applications`（无权限则 `~/Applications`）、
+  声库放 `~/Library/Application Support/VoxLoom/Voicebanks`。
+- macOS 系统语言检测读取 `AppleLanguages`，启动页与界面语言自动对齐。
+
+### 跨平台适配
+- 新增跨平台适配层 `core/platform_compat.py`，统一管理路径、字体、打开文件/目录、音频后端标签。
+- 界面字体按平台自动选择：Windows 用 Microsoft YaHei，macOS 用 PingFang SC。
+- 设置页「音频系统 / 输出设备」按平台给选项（Windows Audio / CoreAudio / PulseAudio），不再写死声卡名。
+- 新增跨平台音频播放层 `core/audio_playback.py`：修复 macOS 上播放无声的问题。
+  Windows 沿用 `winsound`，macOS 走系统自带 `afplay`，Linux 依次尝试 `paplay / aplay / ffplay`；
+  钢琴键试听音、播放、暂停、停止全部改走该层。
+- macOS 只认 `.icns` 图标，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成）。
+- StudioBridge VST3 的网络底层改为跨平台 socket（Windows Winsock / macOS BSD socket）；
+  `moduleinfo.json` 改为由构建脚本确定性重建，两端元数据一致。
+
+### 构建
+- 新增 `build_macos.py`（macOS 本地构建，`--all` 一次产出 app + 声库安装器 + 三个 dmg + vst3 zip）
+  与 `.github/workflows/build-macos.yml`（GitHub Actions 云构建，自动附加到 Release）。
+
+---
+
+## 版权
+
+版权所有 © 2026 mzhzyx
+- QQ：2807043960
+- 邮箱：zyx7263@qq.com
+- GitHub：https://github.com/mzhzyx
+- 许可证：MIT

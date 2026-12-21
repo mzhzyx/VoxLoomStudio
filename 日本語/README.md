@@ -1,14 +1,40 @@
-# VoxLoom Studio 0.2.1（日本語）
+# VoxLoom Studio 0.2.2（日本語）
 
 オープンソースの歌唱音声合成ワークステーションです。Synthesizer V / VOCALOID の
-フル機能セットを目指しています。0.2.1 では SV 風のダークで角ばった UI、マルチトラック
+フル機能セットを目指しています。0.2.2 では SV 風のダークで角ばった UI、マルチトラック
 エディタ、`.vlp` プロジェクト形式、Voxell 声元ビルド、MIDI / オーディオ入出力、
 `.svp` / `.vpr` の近似読み取りとリファレンス書き出し、チェック式 SUPERPACK
-インストーラ、複数セグメント録音 MIDI ツールチェーン、Windows レジストリ書き込み、
-単一ファイル声元インストーラ、透明度調整可能なキャラクター背景画像、AI エンジン、
+インストーラ、複数セグメント録音 MIDI ツールチェーン、**クロスプラットフォーム対応
+（Windows / macOS）**、透明度調整可能なキャラクター背景画像、AI エンジン、
 StudioBridge VST3 ブリッジプラグインを提供します。
 
-完全なチュートリアルは `VoxLoom_0.2.1_完全チュートリアル.md` / `.docx` を参照してください。
+完全なチュートリアルは `VoxLoom_0.2.2_完全チュートリアル.md` / `.docx` を参照してください。
+
+## 0.2.2 の変更
+
+- **macOS 対応**：メインアプリ、声元インストーラ、SUPERPACK インストーラ、VST3
+  プラグインがすべて macOS（Apple Silicon + Intel ユニバーサル）向けにビルド可能。
+  インストール先は Apple の規約に従います（`~/Library/Application Support/VoxLoom`、
+  `~/Library/Audio/Plug-Ins/VST3`）。
+- **クロスプラットフォーム層** `core/platform_compat.py`：パス、フォント、
+  ファイル/フォルダを開く処理、オーディオバックエンド名を統一。Windows は
+  Microsoft YaHei、macOS は PingFang SC。macOS では Windows レジストリに書かず、
+  声元は `registry.json` で登録。設定の音声タブはプラットフォームに応じた項目
+  （Windows Audio / CoreAudio / PulseAudio）を提示します。
+- **クロスプラットフォーム再生** `core/audio_playback.py`：macOS で「再生しても
+  無音」という重大な不具合を修正。Windows は `winsound`、macOS は標準の `afplay`、
+  Linux は `paplay / aplay / ffplay` を順に試します。試聴音、再生、一時停止、停止は
+  すべてこの層を経由します。
+- **アイコン**：macOS は `.icns` のみ対応。`assets/app.icns` を追加
+  （`assets/make_icns.py` が `app.png` から生成）。
+- **StudioBridge VST3**：ソケットをクロスプラットフォーム化（Windows Winsock /
+  macOS BSD socket）。`moduleinfo.json` はビルドスクリプトが確定的に再生成します。
+- **macOS インストーラ** `installer/mac_installer.py`：アプリを `/Applications`
+  （権限が無ければ `~/Applications`）へ、声元を
+  `~/Library/Application Support/VoxLoom/Voicebanks` へ、VST3 を
+  `~/Library/Audio/Plug-Ins/VST3` へ配置します。
+- **GitHub Actions** `build-macos.yml`：`macos-14` ランナーで macOS パッケージを
+  ビルドし、Release に添付します。
 
 > 範囲について：SV / VOCALOID の独自エンジン、AI 声元コンパイル、`.svp` / `.vpr` の
 > バイナリレベル互換は、オープンソースプロジェクトが提供できるものではありません。
@@ -20,7 +46,7 @@ StudioBridge VST3 ブリッジプラグインを提供します。
 
 ### インストーラ
 
-`VoxLoomSETUP_SUPERPACK_Ver0.2.1.exe` を実行します。インストーラは GUI のみです（cmd の黒い
+`VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe` を実行します。インストーラは GUI のみです（cmd の黒い
 ウィンドウは出ません）。
 
 - **VoxLoom Studio をインストール**（必須）
@@ -84,3 +110,8 @@ python main.py
 ## ライセンス
 
 MIT。使用権のあるサンプルのみを使用してください。
+
+著作権 © 2026 mzhzyx
+- QQ: 2807043960
+- メール: zyx7263@qq.com
+- GitHub: https://github.com/mzhzyx
