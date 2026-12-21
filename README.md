@@ -83,7 +83,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 ---
 
 ## 0.2.2 改动
-- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS（Apple Silicon + Intel 通用二进制）。安装位置遵循 macOS 规范（`~/Library/Application Support/VoxLoom`、`~/Library/Audio/Plug-Ins/VST3`）。
+- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS。当前 CI 产物为 **x86_64** 版本：在 Intel Mac 上原生运行，在 Apple Silicon（M 系列）上经 Rosetta 2 原生运行。安装位置遵循 macOS 规范（`~/Library/Application Support/VoxLoom`、`~/Library/Audio/Plug-Ins/VST3`）。
 - **跨平台适配层** `core/platform_compat.py`：统一路径、字体族、打开文件/目录、音频后端标签，Windows 与 macOS 行为各自最优。
   - Windows 界面字体：Microsoft YaHei；macOS：PingFang SC；其他：Noto Sans CJK SC。
   - macOS 不再写 Windows 注册表，声库注册改走 `registry.json`。
@@ -94,7 +94,7 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 - **图标链路**：macOS 只认 `.icns`，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成多分辨率），`build_macos.py` 自动生成/复用。
 - **StudioBridge VST3** socket 改为跨平台（Windows Winsock / macOS BSD socket），可在 macOS 上编译；`moduleinfo.json` 由构建脚本确定性重建，跨平台元数据一致。
 - **mac 安装器** `installer/mac_installer.py`：图形界面，主程序复制到 `/Applications`（无权限则 `~/Applications`），声库解压到 `~/Library/Application Support/VoxLoom/Voicebanks`，VST3 安装到 `~/Library/Audio/Plug-Ins/VST3`。
-- **GitHub Actions**：新增 `build-macos.yml`，在 `macos-14` 云机构建 VST3 通用二进制、主程序、声库安装器与 SUPERPACK，并自动附加到 Release。
+- **GitHub Actions**：新增 `build-macos.yml`。注意：GitHub 托管的 arm64（Apple Silicon）macOS runner 目前经常因容量限制排队后被取消，因此构建任务跑在 `macos-15-intel` 上，产出 x86_64 版 macOS 安装包（Apple Silicon 需 Rosetta 2），构建完成后自动附加到 Release。VST3 插件本身仍构建为 arm64+x86_64 通用二进制。
 - **系统语言检测**：macOS 读取 `AppleLanguages`，不再只靠 `locale` 兜底。
 
 ## 0.2.1 改动
@@ -329,9 +329,9 @@ python build.py
 | `VoxLoom_v0.2.2.exe` | 主程序，独立运行（Windows） |
 | `Install_Voicebank.exe` | 声库安装器（Windows） |
 | `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe` | 带 UI 勾选的软件安装器，可一次性解压安装随包全部声库与 VoxLoom VST Bridge 插件（Windows） |
-| `VoxLoom_v0.2.2_macOS_arm64.dmg` | macOS 主程序（Apple Silicon + Intel 通用二进制，含拖拽安装） |
-| `Install_Voicebank_macOS_v0.2.2.dmg` | macOS 声库安装器 |
-| `VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` | macOS SUPERPACK 安装器（含随包声库与 VST3 载荷） |
+| `VoxLoom_v0.2.2_macOS_x86_64.dmg` | macOS 主程序（x86_64；Intel 原生，Apple Silicon 经 Rosetta 2，含拖拽安装） |
+| `Install_Voicebank_macOS_v0.2.2_x86_64.dmg` | macOS 声库安装器（x86_64） |
+| `VoxLoomSETUP_SUPERPACK_Ver0.2.2_macOS_x86_64.dmg` | macOS SUPERPACK 安装器（含随包声库与 VST3 载荷） |
 | `VoxLoom_VST_Bridge_macOS.vst3.zip` | macOS VST3 桥接插件（放到 `~/Library/Audio/Plug-Ins/VST3`） |
 | `installer/payload/VoxLoom_Demo.vlsound` | 程序合成示例声库 |
 | `voicebanks/*.vlsound` | 由你自己的渲染音频切分出的声库，构建时内嵌进 SUPERPACK |
@@ -355,12 +355,14 @@ python build_macos.py --all          # 一次性产出 app + 声库安装器 + �
 
 > 图标：macOS 只认 `.icns`。仓库内已有 `assets/app.icns`；若缺失，
 > `build_macos.py` 会用 Pillow 从 `assets/app.png` 现场生成（多分辨率）。
+> 架构：GitHub 托管的 arm64 macOS runner 目前不稳定（排队后被取消），故使用 `macos-15-intel`，
+> 产物为 x86_64。Apple Silicon 上用 Rosetta 2 运行即可；如需原生 arm64 包，可在具备 arm64 容量时改回 `macos-15`。
 > 声库：`build_macos.py` 从 `voicebanks/*.vlsound` 读声库。CI 环境里声库体积大（约 87 MB）
 > 不放进仓库，工作流会从 Release 下载声库包并解压；取不到时 SUPERPACK 不含声库，主程序仍可用。
 
 **B. GitHub Actions 云构建（推荐，无需 Mac）**
 
-推送 `v0.2.*` 标签后，`.github/workflows/build-macos.yml` 自动在 `macos-14` 云机：
+推送 `v0.2.*` 标签后，`.github/workflows/build-macos.yml` 自动在 `macos-15-intel` 云机：
 构建 VST3 通用二进制 → 主程序 `.app` → 声库安装器 → SUPERPACK `.dmg`，并上传到 Release。
 
 > 未配置 Apple Developer ID 时使用 ad-hoc 签名，用户首次打开需右键 `VoxLoom.app` → 打开。
@@ -406,11 +408,14 @@ VoxLoom does not download, decrypt, convert, or distribute proprietary voicebank
 samples. SVP and VPR support is a community-style approximation, not official
 compatibility.
 
-Version 0.1.7 adds a pluggable AI voice-engine interface, a local MCP control
-bridge, full consonant primer recording, system-tray hiding, and automatic
-system-language detection on first launch. The AI engine accepts user-provided
-models and falls back to the local sample engine when no model is present.
+Version 0.2.2 adds macOS support (main app, voicebank installer, SUPERPACK
+installer and VST3 plugin; current build is x86_64 — native on Intel, Rosetta 2
+on Apple Silicon) together with a cross-platform layer for paths, fonts, audio
+playback and the VST3 socket. Earlier releases added a pluggable AI voice-engine
+interface, a local MCP control bridge, consonant primer recording, system-tray
+hiding, and automatic system-language detection on first launch. The AI engine
+accepts user-provided models and falls back to the local sample engine when no
+model is present.
 
 VoxLoom is licensed under MIT. Use only samples you have the right to use.
 
-_Word count: 155 words (under 300)._

@@ -14,7 +14,8 @@ See `VoxLoom_0.2.2_Complete_Tutorial.md` / `.docx` for the full tutorial.
 ## 0.2.2 changes
 
 - **macOS support**: main app, voicebank installer, SUPERPACK installer and the
-  VST3 plugin all build for macOS (Apple Silicon + Intel universal). Install
+  VST3 plugin all build for macOS. Current CI artifacts are **x86_64** (native on
+  Intel Macs, runs on Apple Silicon via Rosetta 2). Install
   locations follow Apple conventions
   (`~/Library/Application Support/VoxLoom`, `~/Library/Audio/Plug-Ins/VST3`).
 - **Cross-platform layer** `core/platform_compat.py`: unified paths, font
@@ -35,8 +36,10 @@ See `VoxLoom_0.2.2_Complete_Tutorial.md` / `.docx` for the full tutorial.
   the app to `/Applications` (or `~/Applications`), voicebanks to
   `~/Library/Application Support/VoxLoom/Voicebanks` and VST3 to
   `~/Library/Audio/Plug-Ins/VST3`.
-- **GitHub Actions** `build-macos.yml`: builds the macOS packages on a
-  `macos-14` runner and attaches them to the Release.
+- **GitHub Actions** `build-macos.yml`: GitHub's hosted arm64 macOS runners are
+  currently unstable (jobs queue and get cancelled), so the build runs on the
+  `macos-15-intel` runner and produces x86_64 packages, attached to the Release
+  automatically. The VST3 plugin is still built as an arm64+x86_64 universal binary.
 
 > Scope note: proprietary SV / VOCALOID engines, AI voicebank compilation, and
 > binary-level `.svp` / `.vpr` compatibility are outside what an open-source

@@ -11,10 +11,14 @@ VoxLoom does not download, decrypt, convert, or distribute proprietary voicebank
 samples. SVP and VPR support is a community-style approximation, not official
 compatibility.
 
-Version 0.1.7 adds a pluggable AI voice-engine interface, a local MCP control
-bridge, full consonant primer recording, system-tray hiding, and automatic
-system-language detection on first launch. The AI engine accepts user-provided
-models and falls back to the local sample engine when no model is present.
+Version 0.2.2 adds macOS support (main app, voicebank installer, SUPERPACK
+installer and VST3 plugin; current build is x86_64 — native on Intel, Rosetta 2
+on Apple Silicon) together with a cross-platform layer for paths, fonts, audio
+playback and the VST3 socket. Earlier releases added a pluggable AI voice-engine
+interface, a local MCP control bridge, consonant primer recording, system-tray
+hiding, and automatic system-language detection on first launch. The AI engine
+accepts user-provided models and falls back to the local sample engine when no
+model is present.
 
 VoxLoom is licensed under MIT. Use only samples you have the right to use.
 

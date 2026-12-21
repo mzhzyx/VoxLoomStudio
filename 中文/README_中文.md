@@ -84,13 +84,13 @@ python tools/make_vb_installer.py "洛天依.vlsound"
 
 ## 0.2.2 改动
 
-- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS（Apple Silicon + Intel 通用二进制）。
+- **新增 macOS 版本**：主程序、声库安装器、SUPERPACK 安装器与 VST3 插件全部支持 macOS。当前 CI 产物为 x86_64（Intel 原生 / Apple Silicon 经 Rosetta 2）。
 - **跨平台适配层** `core/platform_compat.py`：统一路径、字体族、打开文件/目录；macOS 用 `~/Library/Application Support/VoxLoom`，界面字体用 PingFang SC；设置页音频系统/输出设备按平台给选项。
 - **跨平台音频播放层** `core/audio_playback.py`：修复 mac 上播放全哑的问题。Windows 用 `winsound`，macOS 用系统自带 `afplay`，Linux 依次试 `paplay / aplay / ffplay`；试听音、播放、暂停、停止全部改走该层。
 - **图标链路**：macOS 只认 `.icns`，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成）。
 - **StudioBridge VST3** 网络层改为跨平台 socket（Windows Winsock / macOS BSD socket）；`moduleinfo.json` 由构建脚本确定性重建。
 - **mac 安装器** `installer/mac_installer.py`：主程序装到 `/Applications`，声库装到 `~/Library/Application Support/VoxLoom/Voicebanks`，VST3 装到 `~/Library/Audio/Plug-Ins/VST3`。
-- **GitHub Actions** `build-macos.yml`：在 `macos-14` 云机构建 macOS 安装包并附加到 Release。
+- **GitHub Actions** `build-macos.yml`：GitHub 托管 arm64 macOS runner 目前不稳定，故构建跑在 `macos-15-intel` 云机，产出 x86_64 安装包并附加到 Release。
 
 ## 0.2.1 改动
 

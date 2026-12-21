@@ -20,8 +20,12 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-14        # Apple Silicon (arm64) runner
-    timeout-minutes: 150
+    # 说明：GitHub 托管的 arm64（Apple Silicon）macOS runner 目前经常因容量限制
+    # 排队后被取消（"not acquired by Runner of type hosted"），无法稳定出包。
+    # macos-15-intel 能稳定获取 runner，产出的 x86_64 应用可在 Apple Silicon 上
+    # 通过 Rosetta 2 原生运行。产物名带真实架构后缀，避免误导。
+    runs-on: macos-15-intel
+    timeout-minutes: 180
     env:
       VERSION: "0.2.2"
 
@@ -35,7 +39,6 @@ jobs:
           set -e
           ZIP="${{ github.event.inputs.source_zip }}"
           if [ -z "$ZIP" ]; then
-            # 仓库内最新的开源源码 zip（中文目录优先）
             ZIP=$(ls -t 中文/VoxLoom_*_开源源码.zip 2>/dev/null | head -1 || true)
           fi
           if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then
@@ -118,8 +121,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            src/dist/VoxLoomSETUP_SUPERPACK_Ver*.dmg
-            src/dist/VoxLoom_v*_macOS_arm64.dmg
-            src/dist/Install_Voicebank_macOS_v*.dmg
-            src/dist/VoxLoom_VST_Bridge_macOS.vst3.zip
+            src/dist/*.dmg
+            src/dist/*.vst3.zip
           fail_on_unmatched_files: false

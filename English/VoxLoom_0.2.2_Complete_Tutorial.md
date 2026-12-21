@@ -22,8 +22,9 @@ ready immediately after install. The default install directory is
 `C:\Program Files\VoxLoom` and is configurable. Registry writes go to HKCU, so
 normal user permissions are enough.
 
-**macOS**: open `VoxLoom_v0.2.2_macOS_arm64.dmg` and drag `VoxLoom.app` into
-Applications. If the first launch reports the app as untrusted, right-click
+**macOS**: open `VoxLoom_v0.2.2_macOS_x86_64.dmg` and drag `VoxLoom.app` into
+Applications. The current macOS build is x86_64 — native on Intel Macs, and runs
+on Apple Silicon through Rosetta 2. If the first launch reports the app as untrusted, right-click
 `VoxLoom.app` → Open.
 
 ### 1.2 Main window overview
@@ -263,12 +264,12 @@ Licence: MIT. Only build voicebanks from samples you have the right to use.
 
 **macOS support**
 
-- New macOS build (Apple Silicon + Intel universal): main app, voicebank
-  installer, SUPERPACK installer and VST3 plugin all work.
+- New macOS build (currently x86_64: native on Intel, Rosetta 2 on Apple Silicon):
+  main app, voicebank installer, SUPERPACK installer and VST3 plugin all work.
 - Paths follow macOS conventions: config and voicebanks in
   `~/Library/Application Support/VoxLoom`, VST3 in
   `~/Library/Audio/Plug-Ins/VST3`; no Windows registry is written.
-- Installation: open `VoxLoom_v0.2.2_macOS_arm64.dmg` and drag `VoxLoom.app` into
+- Installation: open `VoxLoom_v0.2.2_macOS_x86_64.dmg` and drag `VoxLoom.app` into
   Applications. If macOS reports the app as untrusted on first launch,
   right-click `VoxLoom.app` → Open.
 - SUPERPACK: `VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` bundles voicebanks and the VST3

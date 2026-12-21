@@ -13,7 +13,8 @@ StudioBridge VST3 ブリッジプラグインを提供します。
 ## 0.2.2 の変更
 
 - **macOS 対応**：メインアプリ、声元インストーラ、SUPERPACK インストーラ、VST3
-  プラグインがすべて macOS（Apple Silicon + Intel ユニバーサル）向けにビルド可能。
+  プラグインがすべて macOS 向けにビルド可能。現在の CI 成果物は **x86_64**
+  （Intel Mac ではネイティブ、Apple Silicon では Rosetta 2 経由で動作）。
   インストール先は Apple の規約に従います（`~/Library/Application Support/VoxLoom`、
   `~/Library/Audio/Plug-Ins/VST3`）。
 - **クロスプラットフォーム層** `core/platform_compat.py`：パス、フォント、
@@ -33,8 +34,10 @@ StudioBridge VST3 ブリッジプラグインを提供します。
   （権限が無ければ `~/Applications`）へ、声元を
   `~/Library/Application Support/VoxLoom/Voicebanks` へ、VST3 を
   `~/Library/Audio/Plug-Ins/VST3` へ配置します。
-- **GitHub Actions** `build-macos.yml`：`macos-14` ランナーで macOS パッケージを
-  ビルドし、Release に添付します。
+- **GitHub Actions** `build-macos.yml`：GitHub ホストの arm64 macOS ランナーは現在
+  不安定（キュー後にキャンセル）なため、`macos-15-intel` ランナーで x86_64 パッケージを
+  ビルドし、Release に自動添付します。VST3 プラグインは arm64+x86_64 のユニバーサル
+  バイナリとしてビルドされます。
 
 > 範囲について：SV / VOCALOID の独自エンジン、AI 声元コンパイル、`.svp` / `.vpr` の
 > バイナリレベル互換は、オープンソースプロジェクトが提供できるものではありません。

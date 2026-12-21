@@ -21,8 +21,9 @@
 すぐに使えます。既定のインストール先は `C:\Program Files\VoxLoom` で、変更可能です。レジストリ
 書き込みは HKCU に対して行われるため、通常のユーザー権限で十分です。
 
-**macOS**：`VoxLoom_v0.2.2_macOS_arm64.dmg` を開き、`VoxLoom.app` を Applications に
-ドラッグします。初回起動で「開発元を検証できない」と表示された場合は、`VoxLoom.app` を
+**macOS**：`VoxLoom_v0.2.2_macOS_x86_64.dmg` を開き、`VoxLoom.app` を Applications に
+ドラッグします。現在の macOS ビルドは x86_64（Intel Mac ではネイティブ、Apple Silicon
+では Rosetta 2 経由で動作）です。初回起動で「開発元を検証できない」と表示された場合は、`VoxLoom.app` を
 右クリック →「開く」を選びます。
 
 ### 1.2 メイン画面の概要
@@ -247,12 +248,12 @@ A：0.1.3 で残りの機能を要望どおりメニューバーに移しまし�
 
 **macOS 対応**
 
-- macOS 版（Apple Silicon / arm64）を新規追加：本体、音素ライブラリインストーラー、
+- macOS 版（現在は x86_64：Intel ネイティブ / Apple Silicon は Rosetta 2）を新規追加：本体、音素ライブラリインストーラー、
   SUPERPACK インストーラー、VST3 プラグインのすべてが動作します。
 - パスは macOS の慣例に従います：設定と音素ライブラリは
   `~/Library/Application Support/VoxLoom`、VST3 は `~/Library/Audio/Plug-Ins/VST3`。
   Windows レジストリは書き込みません。
-- インストール：`VoxLoom_v0.2.2_macOS_arm64.dmg` を開き、`VoxLoom.app` を
+- インストール：`VoxLoom_v0.2.2_macOS_x86_64.dmg` を開き、`VoxLoom.app` を
   Applications にドラッグします。初回起動で開発元が検証できない場合は、`VoxLoom.app` を
   右クリック →「開く」を選びます。
 - SUPERPACK：`VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` に音素ライブラリと VST3 ペイロードを同梱。
