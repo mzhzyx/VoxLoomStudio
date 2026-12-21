@@ -1,0 +1,23 @@
+name: Probe runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-14, macos-13, ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - name: Info
+        run: |
+          echo "REQUESTED=${{ matrix.os }}"
+          uname -a || true
+          sw_vers || true
+          echo "RUNNER_ARCH=$RUNNER_ARCH  RUNNER_OS=$RUNNER_OS  IMAGE=$ImageOS"
