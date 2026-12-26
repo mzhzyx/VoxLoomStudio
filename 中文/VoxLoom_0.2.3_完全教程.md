@@ -8,7 +8,7 @@
 
 ### 1.1 安装
 
-双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`。安装器全程纯图形界面，没有 cmd 黑框。
+双击 `VoxLoomSETUP_SUPERPACK_Ver0.2.3.exe`。安装器全程纯图形界面，没有 cmd 黑框。
 
 勾选内容：
 - **安装 VoxLoom Studio 韵织合成软件**（必需）
@@ -219,7 +219,7 @@ A：0.1.3 按要求把其余功能全部收进菜单栏。新建 / 打开 / 保�
 
 
 ### 安装 VoxLoom VST Bridge（VST3 插件）
-运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`，在安装内容里保持
+运行 `VoxLoomSETUP_SUPERPACK_Ver0.2.3.exe`，在安装内容里保持
 「安装 VoxLoom VST Bridge（VST3 插件，供 DAW 桥接）」勾选。安装器会把插件放到：
 
 ```
@@ -420,40 +420,65 @@ _Word count: 155 words (under 300)._
 
 ---
 
-## 0.2.2 新特性
+## 0.2.2 新特性（历史）
 
 ### macOS 支持
-- 新增 macOS 版本（当前为 x86_64：Intel 原生、Apple Silicon 经 Rosetta 2），主程序、声库安装器、SUPERPACK 安装器、VST3 插件全部可用。
+- 新增 macOS 版本（Apple Silicon），主程序、声库安装器、SUPERPACK 安装器、VST3 插件全部可用。
 - 路径遵循 macOS 规范：配置与声库放 `~/Library/Application Support/VoxLoom`，
   VST3 放 `~/Library/Audio/Plug-Ins/VST3`，不再写 Windows 注册表。
-- 安装方式：打开 `VoxLoom_v0.2.2_macOS_x86_64.dmg`，把 `VoxLoom.app` 拖进 Applications。
-  首次打开提示未受信任时，右键 `VoxLoom.app` → 打开。
-- SUPERPACK：`VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` 内含随包声库与 VST3 载荷，
-  安装器把主程序放 `/Applications`（无权限则 `~/Applications`）、
-  声库放 `~/Library/Application Support/VoxLoom/Voicebanks`。
-- macOS 系统语言检测读取 `AppleLanguages`，启动页与界面语言自动对齐。
 
 ### 跨平台适配
-- 新增跨平台适配层 `core/platform_compat.py`，统一管理路径、字体、打开文件/目录、音频后端标签。
-- 界面字体按平台自动选择：Windows 用 Microsoft YaHei，macOS 用 PingFang SC。
-- 设置页「音频系统 / 输出设备」按平台给选项（Windows Audio / CoreAudio / PulseAudio），不再写死声卡名。
-- 新增跨平台音频播放层 `core/audio_playback.py`：修复 macOS 上播放无声的问题。
-  Windows 沿用 `winsound`，macOS 走系统自带 `afplay`，Linux 依次尝试 `paplay / aplay / ffplay`；
-  钢琴键试听音、播放、暂停、停止全部改走该层。
-- macOS 只认 `.icns` 图标，新增 `assets/app.icns`（由 `assets/make_icns.py` 从 `app.png` 生成）。
-- StudioBridge VST3 的网络底层改为跨平台 socket（Windows Winsock / macOS BSD socket）；
-  `moduleinfo.json` 改为由构建脚本确定性重建，两端元数据一致。
+- 新增跨平台适配层 `core/platform_compat.py`，统一管理路径、字体、打开文件/目录。
+- 界面字体按平台自动选择：Windows 用 Microsoft YaHei UI，macOS 用 PingFang SC。
+- StudioBridge VST3 的网络底层改为跨平台 socket（Windows Winsock / macOS BSD socket）。
 
 ### 构建
-- 新增 `build_macos.py`（macOS 本地构建，`--all` 一次产出 app + 声库安装器 + 三个 dmg + vst3 zip）
-  与 `.github/workflows/build-macos.yml`（GitHub Actions 云构建，自动附加到 Release）。
+- 新增 `build_macos.py`（macOS 本地构建）与 `.github/workflows/build-macos.yml`（GitHub Actions 云构建）。
 
 ---
 
-## 版权
+## 0.2.3 新特性
 
-版权所有 © 2026 mzhzyx
-- QQ：2807043960
-- 邮箱：zyx7263@qq.com
-- GitHub：https://github.com/mzhzyx
-- 许可证：MIT
+### 1. Standard 引擎升级为 muta / HTS 同款参数化引擎
+
+默认无 AI 声库引擎从「本地采样拼接」改为 **HTS / STRAIGHT 同源参数化合成**：
+
+- 四流参数：MCP(24 维梅尔倒谱) + LF0(对数基频) + BAP(非周期) + LPF(低通谱)
+- 5 ms 帧周期、48 kHz、决策树 + PDF 统计范式，与 muta `mcore.dll` 同构
+- 音高搬移精确（MIDI 45–84 全部 ±2 音分）、长音任意延展（0.5–20 s 稳定）、
+  支持 pitchbend / 张力 → 气声调制
+- 旧配置自动迁移，三层回退（标准参数化 → 采样拼接）保证永不哑掉
+- 详见 `docs/mcore_逆向报告.md`
+
+### 2. Voxell 去掉辅音勾选项，MIDI 全面覆盖辅音
+
+- 删除「辅音引导（primer）」选择 UI 与相关字段，辅音直接作为正式音符写进录制 MIDI。
+- 新增 5 段默认模板：`00_辅音全表`（声母×韵母 121 音节）、`01_基础CV_单音高`、
+  `02_元音_全音高`、`03_辅音_多音高`（23 声母覆盖 × 13 音高）、`04_元音_张力梯度`。
+- 23 个声母全部覆盖、共 1191 个音符，其中约 991 个发辅音；
+  清单记录 `onset` 字段，切片入库时保留起音前导。
+- 保留「包含辅音段」总开关，可一键只生成 3 段纯元音计划。
+
+### 3. Voxell 渲染训练 AI 声库（.vlai）
+
+在 Voxell 里勾选「生成后立即训练 AI 声库（.vlai）」，直接用刚渲染的长 WAV +
+录制清单训练**自有参数声库**：
+
+- 分块 STRAIGHT 分析 + 多线程并行（12 分钟音频约 2 分钟，7 倍实时）
+- 每个音素类别保存 MCP 原型谱帧（K-means 8 中心）+ BAP/LF0 统计
+- 产出 `.vlai`（约 0.3 MB），在「设置 → AI/MCP」里指定即可用 AI 声库引擎直接出声
+- 模型全程来自用户自己的录音，不复制任何第三方模型权重
+- 音高最大偏差 4.4 音分、时长误差 0 ms、无哑音
+
+### 4. AI 引擎性能提升
+
+- `AIVoiceEngine` 会话按模型路径缓存（`_SESSIONS`）、特征一次性向量化、会话线程数/图优化可调
+- `.vlai` 模型缓存（`_VLAI`）
+- 标准引擎按音符多线程并行渲染（pyworld C 层释放 GIL，实测约 1.8x）
+- 分析缓存按路径加锁 + 未压缩 `.npz` 写入 + `warm_cache` 并行预热
+
+### 5. 附加逆向成果：SV Standard `.nofs` 容器
+
+`core/sv_nofs.py` 只读解析 Synthesizer V 声库容器（首尾双长度标记的记录流），
+实测 65 个声库 100% 精确解析、0.37 秒扫完。可识别名称/语言/音素集/版本/厂商/数据块布局。
+**严格不解密或提取商业模型的专有权重**。详见 `docs/sv_nofs_逆向报告.md`。

@@ -1,7 +1,7 @@
-# VoxLoom Studio 0.2.2 (English)
+# VoxLoom Studio 0.2.3 (English)
 
 Open-source singing voice synthesis workstation. The goal is to match the full
-feature set of Synthesizer V / VOCALOID. Version 0.2.2 provides an SV-style dark,
+feature set of Synthesizer V / VOCALOID. Version 0.2.3 provides an SV-style dark,
 angular interface, a multi-track editor, the `.vlp` project format, Voxell
 voicebank building, MIDI / audio import and export, approximate `.svp` / `.vpr`
 recognition with reference export, a SUPERPACK installer with optional
@@ -9,9 +9,9 @@ components, a multi-section recording MIDI toolchain, **cross-platform support
 (Windows / macOS)**, character background images with adjustable opacity, an AI
 engine, and the StudioBridge VST3 bridge plugin.
 
-See `VoxLoom_0.2.2_Complete_Tutorial.md` / `.docx` for the full tutorial.
+See `VoxLoom_0.2.3_Complete_Tutorial.md` / `.docx` for the full tutorial.
 
-## 0.2.2 changes
+## 0.2.3 changes
 
 - **macOS support**: main app, voicebank installer, SUPERPACK installer and the
   VST3 plugin all build for macOS. Current CI artifacts are **x86_64** (native on
@@ -52,7 +52,7 @@ See `VoxLoom_0.2.2_Complete_Tutorial.md` / `.docx` for the full tutorial.
 
 ### Installer
 
-Run `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`. The installer is GUI-only (no cmd
+Run `VoxLoomSETUP_SUPERPACK_Ver0.2.3.exe`. The installer is GUI-only (no cmd
 window). Options:
 
 - **Install VoxLoom Studio** (required)

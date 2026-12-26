@@ -1,4 +1,4 @@
-# VoxLoom Studio 0.2.2 Complete Tutorial
+# VoxLoom Studio 0.2.3 Complete Tutorial
 
 > Covers both the VoxLoom editor and the Voxell voicebank builder. All screenshots
 > are taken from the actual application UI.
@@ -9,7 +9,7 @@
 
 ### 1.1 Installation
 
-**Windows**: double-click `VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe`. The installer is
+**Windows**: double-click `VoxLoomSETUP_SUPERPACK_Ver0.2.3.exe`. The installer is
 GUI-only — no black cmd window appears.
 
 Components to tick:
@@ -22,7 +22,7 @@ ready immediately after install. The default install directory is
 `C:\Program Files\VoxLoom` and is configurable. Registry writes go to HKCU, so
 normal user permissions are enough.
 
-**macOS**: open `VoxLoom_v0.2.2_macOS_x86_64.dmg` and drag `VoxLoom.app` into
+**macOS**: open `VoxLoom_v0.2.3_macOS_x86_64.dmg` and drag `VoxLoom.app` into
 Applications. The current macOS build is x86_64 — native on Intel Macs, and runs
 on Apple Silicon through Rosetta 2. If the first launch reports the app as untrusted, right-click
 `VoxLoom.app` → Open.
@@ -260,7 +260,7 @@ Licence: MIT. Only build voicebanks from samples you have the right to use.
 
 ## Changelog
 
-### 0.2.2
+### 0.2.3
 
 **macOS support**
 
@@ -269,10 +269,10 @@ Licence: MIT. Only build voicebanks from samples you have the right to use.
 - Paths follow macOS conventions: config and voicebanks in
   `~/Library/Application Support/VoxLoom`, VST3 in
   `~/Library/Audio/Plug-Ins/VST3`; no Windows registry is written.
-- Installation: open `VoxLoom_v0.2.2_macOS_x86_64.dmg` and drag `VoxLoom.app` into
+- Installation: open `VoxLoom_v0.2.3_macOS_x86_64.dmg` and drag `VoxLoom.app` into
   Applications. If macOS reports the app as untrusted on first launch,
   right-click `VoxLoom.app` → Open.
-- SUPERPACK: `VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` bundles voicebanks and the VST3
+- SUPERPACK: `VoxLoomSETUP_SUPERPACK_Ver0.2.3.dmg` bundles voicebanks and the VST3
   payload; the installer places the app into `/Applications` (or `~/Applications`
   when there is no permission) and voicebanks into
   `~/Library/Application Support/VoxLoom/Voicebanks`.
@@ -342,3 +342,24 @@ Copyright (c) 2026 mzhzyx
 - Email: zyx7263@qq.com
 - GitHub: https://github.com/mzhzyx
 - Licence: MIT
+
+---
+
+## What's New in 0.2.3
+
+- **Standard engine upgraded to the muta / HTS paradigm**: the default engine without an AI
+  voicebank is now HTS/STRAIGHT-equivalent parametric synthesis (MCP24 + LF0 + BAP + 5 ms
+  frames). Pitch accuracy within ±2 cents, arbitrary sustained notes, legacy config migration
+  and safe fallback. See `docs/mcore_逆向报告.md`.
+- **Voxell removes the consonant-primer option**: consonants are written directly as MIDI
+  notes. The 5-section template covers all 23 onsets across 121 CV syllables and a 13-pitch
+  grid (1191 notes total, ~991 with consonant onsets), with an `onset` field in the sidecar.
+- **Voxell AI voicebank training (.vlai)**: train your own parametric voicebank directly from
+  the rendered long WAV plus sidecar, using multi-threaded block analysis (~2 min for a
+  12-minute take). Output is a <0.3 MB `.vlai` model; select it in Settings → AI/MCP.
+  Maximum pitch deviation 4.4 cents, no silent notes.
+- **AI engine performance**: cached inference sessions, vectorised features, configurable
+  thread count/graph optimisation, multi-threaded note rendering and fast cached analysis.
+- **Additional reverse-engineering result**: `core/sv_nofs.py` is a read-only parser for the
+  Synthesizer V `.nofs` container (65 databases parsed exactly in 0.37 s). Proprietary model
+  weights are never decrypted or extracted. See `docs/sv_nofs_逆向报告.md`.

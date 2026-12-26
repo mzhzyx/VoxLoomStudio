@@ -1,4 +1,4 @@
-# VoxLoom Studio 韵织 0.2.2 完全チュートリアル
+# VoxLoom Studio 韵织 0.2.3 完全チュートリアル
 
 > VoxLoom エディターと Voxell 音素ライブラリビルダーの両方を解説します。すべての
 > スクリーンショットは実際のアプリ画面から取得しています。
@@ -9,7 +9,7 @@
 
 ### 1.1 インストール
 
-**Windows**：`VoxLoomSETUP_SUPERPACK_Ver0.2.2.exe` をダブルクリックします。インストーラーは
+**Windows**：`VoxLoomSETUP_SUPERPACK_Ver0.2.3.exe` をダブルクリックします。インストーラーは
 完全に GUI のみで、黒い cmd ウィンドウは出ません。
 
 チェック項目：
@@ -21,7 +21,7 @@
 すぐに使えます。既定のインストール先は `C:\Program Files\VoxLoom` で、変更可能です。レジストリ
 書き込みは HKCU に対して行われるため、通常のユーザー権限で十分です。
 
-**macOS**：`VoxLoom_v0.2.2_macOS_x86_64.dmg` を開き、`VoxLoom.app` を Applications に
+**macOS**：`VoxLoom_v0.2.3_macOS_x86_64.dmg` を開き、`VoxLoom.app` を Applications に
 ドラッグします。現在の macOS ビルドは x86_64（Intel Mac ではネイティブ、Apple Silicon
 では Rosetta 2 経由で動作）です。初回起動で「開発元を検証できない」と表示された場合は、`VoxLoom.app` を
 右クリック →「開く」を選びます。
@@ -244,7 +244,7 @@ A：0.1.3 で残りの機能を要望どおりメニューバーに移しまし�
 
 ## 変更履歴
 
-### 0.2.2
+### 0.2.3
 
 **macOS 対応**
 
@@ -253,10 +253,10 @@ A：0.1.3 で残りの機能を要望どおりメニューバーに移しまし�
 - パスは macOS の慣例に従います：設定と音素ライブラリは
   `~/Library/Application Support/VoxLoom`、VST3 は `~/Library/Audio/Plug-Ins/VST3`。
   Windows レジストリは書き込みません。
-- インストール：`VoxLoom_v0.2.2_macOS_x86_64.dmg` を開き、`VoxLoom.app` を
+- インストール：`VoxLoom_v0.2.3_macOS_x86_64.dmg` を開き、`VoxLoom.app` を
   Applications にドラッグします。初回起動で開発元が検証できない場合は、`VoxLoom.app` を
   右クリック →「開く」を選びます。
-- SUPERPACK：`VoxLoomSETUP_SUPERPACK_Ver0.2.2.dmg` に音素ライブラリと VST3 ペイロードを同梱。
+- SUPERPACK：`VoxLoomSETUP_SUPERPACK_Ver0.2.3.dmg` に音素ライブラリと VST3 ペイロードを同梱。
   インストーラーはアプリを `/Applications`（権限がない場合は `~/Applications`）へ、音素
   ライブラリを `~/Library/Application Support/VoxLoom/Voicebanks` へ配置します。
 - macOS のシステム言語検出は `AppleLanguages` を読むため、スプラッシュと UI 言語が自動的に
@@ -323,3 +323,20 @@ A：0.1.3 で残りの機能を要望どおりメニューバーに移しまし�
 - メール: zyx7263@qq.com
 - GitHub: https://github.com/mzhzyx
 - ライセンス: MIT
+
+---
+
+## 0.2.3 の新機能
+
+- **Standard エンジンを muta / HTS 方式へ**: AI 声庫を使わない既定エンジンを
+  HTS/STRAIGHT 互換のパラメータ合成（MCP24 + LF0 + BAP + 5ms フレーム）に変更。
+  音程誤差 ±2 セント以内、長音対応、旧設定の自動移行と安全なフォールバック。
+- **Voxell の子音プライマー選択を廃止**: 子音を MIDI ノートへ直接書き込み。
+  5 段テンプレートは 23 子音 × 121 CV 音節と 13 音高グリッドを網羅（計 1191 音符）。
+- **Voxell レンダリングによる AI 声庫訓練（.vlai）**: レンダリング済みロング WAV と
+  清单から自有パラメータ声庫を訓練。マルチスレッド分割解析で 12 分音源約 2 分、
+  0.3MB 未満の `.vlai` を出力。設定 → AI/MCP で指定して即座に発声可能。
+- **AI エンジン高速化**: セッションキャッシュ、特徴量ベクトル化、音符単位の並列レンダリング、
+  解析キャッシュの高速化。
+- **追加解析成果**: `core/sv_nofs.py` は Synthesizer V `.nofs` コンテナの読み取り専用parser。
+  65 声庫を 0.37 秒で完全一致解析。商用モデルの復号・抽出は行いません。

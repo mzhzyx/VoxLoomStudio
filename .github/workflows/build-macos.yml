@@ -27,7 +27,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 180
     env:
-      VERSION: "0.2.2"
+      VERSION: "0.2.3"
       # tag push 触发时 event.inputs 为空，用这里作为声库包默认地址（无声库则兜底跳过）
       BANK_URL: "https://github.com/mzhzyx/VoxLoomStudio/releases/download/v0.2.2/VoxLoom_VoicebankPack_0.1.1.zip"
 
@@ -66,6 +66,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install pyinstaller pillow pypinyin
+          # 0.2.3：HTS/STRAIGHT 标准引擎与 Voxell AI 训练依赖 pyworld。
+          # macOS 无预编译 wheel，需现场编译；失败不阻塞出包，运行时自动回退采样拼接。
+          python -m pip install pyworld || echo "pyworld 不可用：标准引擎将回退采样拼接"
 
       - name: Fetch voicebanks (optional)
         working-directory: src
